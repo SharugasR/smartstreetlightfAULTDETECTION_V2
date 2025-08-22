@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Street Light Fault Detection</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      background-color: #f2f2f2;
+      padding: 40px;
+    }
+
+    h1 {
+      margin-bottom: 40px;
+    }
+
+    .street-section {
+      margin-bottom: 40px;
+      padding: 20px;
+      background-color: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .street-title {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .light-container {
+      display: inline-block;
+      margin: 20px;
+      padding: 20px;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      background-color: white;
+      min-width: 160px;
+    }
+
+    .light-name {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .status {
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    .bulb {
+      width: 80px;
+      height: auto;
+      animation: blink 1s infinite;
+    }
+
+    .off {
+      animation: none;
+      opacity: 0.5;
+    }
+
+    .not-connected {
+      font-size: 18px;
+      color: #888;
+      margin-top: 20px;
+    }
+
+    @keyframes blink {
+      0% { opacity: 1; }
+      50% { opacity: 0.4; }
+      100% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Smart Street Light Fault Detection</h1>
+
+  <!-- Street 1: Monitored -->
+  <div class="street-section">
+    <div class="street-title">Street 1</div>
+
+    <div id="light1" class="light-container">
+      <div class="light-name">Light 1</div>
+      <img id="bulb1" class="bulb off" src="bulboff.gif" alt="Light 1">
+      <div class="status">Checking...</div>
+    </div>
+
+    <div id="light2" class="light-container">
+      <div class="light-name">Light 2</div>
+      <img id="bulb2" class="bulb off" src="bulboff.gif" alt="Light 2">
+      <div class="status">Checking...</div>
+    </div>
+  </div>
+
+  <!-- Other streets -->
+  <div class="street-section">
+    <div class="street-title">Street 2</div>
+    <div class="not-connected">Lights not connected</div>
+  </div>
+
+  <div class="street-section">
+    <div class="street-title">Street 3</div>
+    <div class="not-connected">Lights not connected</div>
+  </div>
+
+  <div class="street-section">
+    <div class="street-title">Street 4</div>
+    <div class="not-connected">Lights not connected</div>
+  </div>
+
+  <div class="street-section">
+    <div class="street-title">Street 5</div>
+    <div class="not-connected">Lights not connected</div>
+  </div>
+
+  <script>
+    const serverUrl = "http:// 192.168.137.126:5000/status";  // Match your PC IP
+
+    function updateStatus() {
+      fetch(serverUrl)
+        .then(response => response.json())
+        .then(data => {
+          updateLight("light1", "bulb1", parseInt(data.value1));
+          updateLight("light2", "bulb2", parseInt(data.value2));
+        })
+        .catch(error => {
+          console.error("Error fetching status:", error);
+        });
+    }
+
+    function updateLight(containerId, bulbId, value) {
+      const container = document.getElementById(containerId);
+      const statusEl = container.querySelector(".status");
+      const bulbImg = document.getElementById(bulbId);
+
+      const THRESHOLD = 1000;
+
+      if (value > THRESHOLD) {
+        bulbImg.src = "bulboff.gif";
+        bulbImg.classList.add("off");
+        statusEl.textContent = "Fault Detected";
+      } else {
+        bulbImg.src = "bulbon.gif";
+        bulbImg.classList.remove("off");
+        statusEl.textContent = "Working";
+      }
+    }
+
+    setInterval(updateStatus, 5000);
+    updateStatus();
+  </script>
+
+</body>
+</html>

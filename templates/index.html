@@ -48,7 +48,7 @@
       margin-bottom: 10px;
     }
 
-    .status {
+    .status, .intensity {
       font-size: 16px;
       margin-top: 10px;
     }
@@ -89,12 +89,14 @@
       <div class="light-name">Light 1</div>
       <img id="bulb1" class="bulb off" src="bulboff.gif" alt="Light 1">
       <div class="status">Checking...</div>
+      <div class="intensity">Intensity: --%</div>
     </div>
 
     <div id="light2" class="light-container">
       <div class="light-name">Light 2</div>
       <img id="bulb2" class="bulb off" src="bulboff.gif" alt="Light 2">
       <div class="status">Checking...</div>
+      <div class="intensity">Intensity: --%</div>
     </div>
   </div>
 
@@ -120,7 +122,7 @@
   </div>
 
   <script>
-    const serverUrl = "http:// 192.168.137.126:5000/status";  // Match your PC IP
+    const serverUrl = "http://192.168.137.121:5000/status";  // Match your PC IP
 
     function updateStatus() {
       fetch(serverUrl)
@@ -134,12 +136,18 @@
         });
     }
 
+
     function updateLight(containerId, bulbId, value) {
       const container = document.getElementById(containerId);
       const statusEl = container.querySelector(".status");
+      const intensityEl = container.querySelector(".intensity");
       const bulbImg = document.getElementById(bulbId);
 
-      const THRESHOLD = 1000;
+      const THRESHOLD = 500;
+
+      // Calculate light intensity as a percentage (100 = very bright)
+      const intensity = Math.round((1 - (value / 5000)) * 100);
+      intensityEl.textContent = `Intensity: ${intensity}%`;
 
       if (value > THRESHOLD) {
         bulbImg.src = "bulboff.gif";

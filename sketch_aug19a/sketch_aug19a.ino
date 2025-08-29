@@ -1,9 +1,9 @@
 #include <WiFi.h>
 #include <HTTPClient.h>
 
-const char* ssid = "30";
+const char* ssid = "Desktop 2557";
 const char* password = "12345678";
-const char* serverName = "http:// 192.168.137.126:5000/update";  // Make sure this matches your PC's IP
+const char* serverName = "http://192.168.137.121:5000/update";  // Make sure this matches your PC's IP
 
 // Analog pins connected to LDR voltage divider outputs
 const int ldrPin1 = 34;
